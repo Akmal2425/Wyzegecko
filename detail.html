@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Gecko | wyzégecko</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand-container">
+                <img class="logo-img" src="asset/logo-wyzegecko.jpeg" alt="logo-wyzegecko">
+                <div class="brand-text">
+                    <h1 class="nama-usaha">wyzégecko</h1>
+                    <p class="slogan-usaha">Gecko Sehat Harga Bersahabat</p>
+                </div>
+            </a>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="index.html">← Kembali ke Katalog</a></li>
+                    <li><a href="panduan.html">Panduan</a></li>
+                    <li><a href="index.html#info">Info</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="gecko-detail-view" class="detail-view-section">
+        <div class="detail-topbar">
+            <a href="index.html#katalog" class="btn-back-catalog">
+                ← Kembali ke Katalog
+            </a>
+            <div class="detail-pager">
+                <button type="button" id="prev-gecko-btn" class="btn-pager" onclick="stepDetailGecko(-1)">‹ Sebelumnya</button>
+                <button type="button" id="next-gecko-btn" class="btn-pager" onclick="stepDetailGecko(1)">Berikutnya ›</button>
+            </div>
+        </div>
+
+        <div id="detail-view-content" class="detail-card-box">
+            <p style="color:#5E514B; font-size:0.9rem;">Memuat detail gecko...</p>
+        </div>
+    </main>
+
+    <footer id="info" class="info-footer">
+        <div class="info-container">
+            <div class="footer-bottom" style="border-top:none; padding-top:0;">
+                <p>© 2026 wyzégecko • WhatsApp: 085777902297</p>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/6285777902297?text=Halo%20wyzégecko,%20saya%20mau%20tanya%20stok%20gecko" target="_blank" class="wa-float">
+        WhatsApp • 085777902297
+    </a>
+
+    <script src="script.js"></script>
+</body>
+</html>

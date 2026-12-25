@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wyzégecko | Gecko Sehat Harga Bersahabat</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#beranda" class="brand-container">
+                <img class="logo-img" src="asset/logo-wyzegecko.jpeg" alt="logo-wyzegecko">
+                <div class="brand-text">
+                    <h1 class="nama-usaha">wyzégecko</h1>
+                    <p class="slogan-usaha">Gecko Sehat Harga Bersahabat</p>
+                </div>
+            </a>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="#beranda">Beranda</a></li>
+                    <li class="dropdown">
+                        <a href="#katalog">Katalog Gecko ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#katalog" onclick="filterKategori('all')">Semua Stok</a></li>
+                            <li><a href="#katalog" onclick="filterKategori('Jantan')">Jantan</a></li>
+                            <li><a href="#katalog" onclick="filterKategori('Betina')">Betina</a></li>
+                            <li><a href="#katalog" onclick="filterKategori('Ovulasi')">Ovulasi</a></li>
+                            <li><a href="#katalog" onclick="filterKategori('Unsex')">Unsex</a></li>
+                        </ul>
+                    </li>
+                    <li class="dropdown">
+                        <a href="#galeri">Galeri Gecko ▾</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="#galeri-nuskoco">Nuskoco 2026</a></li>
+                            <li><a href="#galeri-aljabar">Aljabar</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="#katalog" onclick="filterPromoOnly()">Promo</a></li>
+                    <li><a href="#info">Info</a></li>
+                    <li><a href="login.html">Login</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="beranda" class="hero">
+        <div class="hero-grid">
+            <div class="hero-main">
+                <span class="eyebrow">SELECTIVE BREEDING • WYZE GECKO</span>
+                <h2 class="hero-title">Pilih Gecko Sesuai Karakter & Budgetmu.</h2>
+                <p class="hero-desc">
+                    Setiap gecko di <strong>wyzégecko</strong> tampil apa adanya lewat foto individu aktual, catatan DOB, serta kondisi yang jelas. Panduan cepat: cek kategori, buka detail gecko, lalu konfirmasi stok lewat WhatsApp.
+                </p>
+
+                <div class="quick-steps">
+                    <div class="step-item">
+                        <span class="step-num">01</span>
+                        <div>
+                            <h3>Cek Katalog & Filter</h3>
+                            <p>Saring berdasarkan kategori atau promo aktif.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-num">02</span>
+                        <div>
+                            <h3>Buka Detail Individu</h3>
+                            <p>Pastikan morph, DOB, dan kondisi sesuai pilihan.</p>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <span class="step-num">03</span>
+                        <div>
+                            <h3>Booking via WhatsApp</h3>
+                            <p>Diskusi pengiriman, rekber/COD, atau garansi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="clickbait-card">
+                <span class="clickbait-tag">PANDUAN PEMELIHARAAN</span>
+                <h3>Mau beli gecko yaa baca ini dulu sebelum nyesel di jalan!</h3>
+                <p>
+                    Dari persiapan kandang, pakan, sampai hal kecil yang sering bikin pemula panik—semua dirangkum di halaman panduan lengkap.
+                </p>
+                <a href="panduan.html" class="btn-clickbait">
+                    Baca Panduan Lengkap →
+                </a>
+            </aside>
+        </div>
+    </section>
+
+    <section id="katalog" class="catalog-section">
+        <div class="catalog-header">
+            <div>
+                <span class="section-label">KATALOG TERSEDIA</span>
+                <h2>Stok Gecko wyzégecko</h2>
+            </div>
+
+            <div class="sort-box">
+                <label for="sort-select">Urutkan:</label>
+                <select id="sort-select" onchange="renderCatalog()">
+                    <option value="default">Terbaru</option>
+                    <option value="price-asc">Harga: Terendah ke Tertinggi</option>
+                    <option value="price-desc">Harga: Tertinggi ke Terendah</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="catalog-layout">
+            <aside class="filter-sidebar">
+                <div class="filter-group">
+                    <h4>Kategori</h4>
+                    <div class="category-buttons">
+                        <button class="cat-btn active" data-cat="all" onclick="filterKategori('all')">Semua</button>
+                        <button class="cat-btn" data-cat="Jantan" onclick="filterKategori('Jantan')">Jantan</button>
+                        <button class="cat-btn" data-cat="Betina" onclick="filterKategori('Betina')">Betina</button>
+                        <button class="cat-btn" data-cat="Ovulasi" onclick="filterKategori('Ovulasi')">Ovulasi</button>
+                        <button class="cat-btn" data-cat="Unsex" onclick="filterKategori('Unsex')">Unsex</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="promo-toggle">
+                        <input type="checkbox" id="promo-only" onchange="renderCatalog()">
+                        <span>Hanya yang ada Promo</span>
+                    </label>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Batas Harga Maksimal</h4>
+                    <input type="range" id="price-range" min="100000" max="5000000" step="50000" value="5000000" oninput="updatePriceLabel()">
+                    <div class="price-labels">
+                        <span>Rp 100.000</span>
+                        <span id="price-max-label">Rp 5.000.000</span>
+                    </div>
+                </div>
+            </aside>
+
+            <div class="gecko-grid" id="gecko-grid">
+                <p style="color:#5E514B; font-size:0.9rem;">Memuat katalog dari database...</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="galeri" class="gallery-section">
+        <div class="section-header-inline">
+            <div>
+                <span class="section-label">GALERI GECKO</span>
+                <h2>Dokumentasi & Koleksi</h2>
+            </div>
+        </div>
+
+        <div class="gallery-empty-grid">
+            <div id="galeri-nuskoco" class="empty-slot">
+                <span class="slot-badge">NUSKOCO 2026</span>
+                <h3>Belum ada foto diunggah</h3>
+                <p>Slot galeri untuk dokumentasi Nuskoco 2026 masih dikosongkan.</p>
+            </div>
+            <div id="galeri-aljabar" class="empty-slot">
+                <span class="slot-badge">ALJABAR</span>
+                <h3>Belum ada foto diunggah</h3>
+                <p>Slot galeri untuk koleksi Aljabar masih dikosongkan.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer id="info" class="info-footer">
+        <div class="info-container">
+            <div class="info-brand">
+                <img class="logo-img" src="asset/logo-wyzegecko.jpeg" alt="logo-wyzegecko">
+                <div>
+                    <h3>wyzégecko</h3>
+                    <p class="slogan-usaha">Gecko Sehat Harga Bersahabat</p>
+                    <p class="info-desc">
+                        Informasi lengkap pemesanan, pengiriman, serta ketentuan layanan wyzégecko.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-box">
+                    <h4>Kontak WhatsApp</h4>
+                    <p>Nomor aktif: <strong>085777902297</strong></p>
+                    <a href="https://wa.me/6285777902297?text=Halo%20wyzégecko,%20saya%20mau%20bertanya%20info%20gecko" target="_blank" class="info-link">
+                        Chat WhatsApp →
+                    </a>
+                </div>
+
+                <div class="info-box">
+                    <h4>Metode Pembayaran</h4>
+                    <p>Transfer bank, <strong>Rekber</strong> (rekening bersama), maupun <strong>COD</strong> sesuai kesepakatan.</p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Jalur Pengiriman</h4>
+                    <p>Pengiriman via <strong>TIKI ONS</strong>, <strong>TIKI TIREX</strong>, atau <strong>COD</strong> di area yang terjangkau.</p>
+                </div>
+
+                <div class="info-box">
+                    <h4>Garansi DOA</h4>
+                    <p>Garansi <em>Dead on Arrival</em> berlaku sesuai ketentuan pengiriman dengan syarat video unboxing utuh tanpa jeda.</p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 wyzégecko. Seluruh hak cipta dilindungi. • <a href="login.html" style="color:inherit; font-weight:600;">Login Pengelola</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/6285777902297?text=Halo%20wyzégecko,%20saya%20mau%20tanya%20stok%20gecko" target="_blank" class="wa-float">
+        WhatsApp • 085777902297
+    </a>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Katalog | wyzégecko</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand-container">
+                <img class="logo-img" src="asset/logo-wyzegecko.jpeg" alt="logo-wyzegecko">
+                <div class="brand-text">
+                    <h1 class="nama-usaha">wyzégecko</h1>
+                    <p class="slogan-usaha">Panel Kelola Katalog</p>
+                </div>
+            </a>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="index.html">Lihat Web Utama</a></li>
+                    <li><button type="button" id="logout-btn" class="btn-secondary-sm" onclick="logoutAdmin()">Keluar</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-page">
+        <section id="dashboard-section" style="display:none;">
+            <div class="admin-top-bar">
+                <div>
+                    <span class="section-label">MANAJEMEN STOK</span>
+                    <h2>Tambah & Kelola Catalog</h2>
+                </div>
+                <span id="admin-user-label" class="admin-badge"></span>
+            </div>
+
+            <form id="add-catalog-form" class="admin-card" onsubmit="handleAddCatalog(event)">
+                <h3>Tambah Catalog Baru</h3>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="kode-id">Kode ID (Opsional)</label>
+                        <input type="text" id="kode-id" placeholder="Contoh: WG-05">
+                    </div>
+                    <div class="form-group">
+                        <label for="morph">Judul / Morph *</label>
+                        <input type="text" id="morph" required placeholder="Contoh: SHTCTB het Tremper Lavender">
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="kategori">Kategori *</label>
+                        <select id="kategori" required>
+                            <option value="Jantan">Jantan</option>
+                            <option value="Betina">Betina</option>
+                            <option value="Ovulasi">Ovulasi</option>
+                            <option value="Unsex">Unsex</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">DOB / Tanggal Lahir</label>
+                        <input type="text" id="dob" placeholder="Contoh: 12 Oktober 2026">
+                    </div>
+                    <div class="form-group">
+                        <label for="berat">Estimasi Berat (gram)</label>
+                        <input type="number" id="berat" min="1" placeholder="Contoh: 35">
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="harga">Harga (Rp) *</label>
+                        <input type="number" id="harga" required min="1000" step="1000" placeholder="Contoh: 350000">
+                    </div>
+                    <div class="form-group">
+                        <label for="promo">Label Promo (Opsional)</label>
+                        <input type="text" id="promo" placeholder="Contoh: 10% DISCOUNT atau BUY 1 GET 1">
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status Ketersediaan *</label>
+                        <select id="status" required>
+                            <option value="For Sale">For Sale (Tampil di Web)</option>
+                            <option value="Draft">Draft (Disimpan dulu)</option>
+                            <option value="Sold">Sold (Terjual / Sembunyikan)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">Deskripsi / Kondisi *</label>
+                    <textarea id="deskripsi" rows="3" required placeholder="Contoh: Sehat, makan lancar, anatomi lengkap"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="foto-file">Foto Aktual Gecko * (Maksimal 5 foto)</label>
+                    <input type="file" id="foto-file" accept="image/*" multiple required onchange="validatePhotoCount(this, 'foto-count-hint')">
+                    <small id="foto-count-hint" style="display:block; margin-top:6px; color:#5E514B; font-size:0.78rem;">
+                        Bisa pilih 1 sampai 5 foto sekaligus. Foto pertama akan jadi foto utama di kartu katalog.
+                    </small>
+                </div>
+
+                <button type="submit" id="submit-catalog-btn" class="btn-primary">Simpan ke Katalog</button>
+                <p id="form-msg" class="status-msg"></p>
+            </form>
+
+            <form id="edit-catalog-form" class="admin-card" style="display:none; margin-top:24px; border-color:#C85A32;" onsubmit="handleUpdateCatalog(event)">
+                <div class="admin-top-bar" style="margin-bottom:12px;">
+                    <h3>Edit Data Catalog</h3>
+                    <button type="button" class="btn-secondary-sm" onclick="closeEditForm()">Batal Edit</button>
+                </div>
+
+                <input type="hidden" id="edit-id">
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="edit-kode-id">Kode ID (Opsional)</label>
+                        <input type="text" id="edit-kode-id">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-morph">Judul / Morph *</label>
+                        <input type="text" id="edit-morph" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="edit-kategori">Kategori *</label>
+                        <select id="edit-kategori" required>
+                            <option value="Jantan">Jantan</option>
+                            <option value="Betina">Betina</option>
+                            <option value="Ovulasi">Ovulasi</option>
+                            <option value="Unsex">Unsex</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-dob">DOB / Tanggal Lahir</label>
+                        <input type="text" id="edit-dob">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-berat">Estimasi Berat (gram)</label>
+                        <input type="number" id="edit-berat" min="1">
+                    </div>
+                </div>
+
+                <div class="form-grid-3">
+                    <div class="form-group">
+                        <label for="edit-harga">Harga (Rp) *</label>
+                        <input type="number" id="edit-harga" required min="1000" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-promo">Label Promo (Opsional)</label>
+                        <input type="text" id="edit-promo" placeholder="Kosongkan jika tanpa promo">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-status">Status Ketersediaan *</label>
+                        <select id="edit-status" required>
+                            <option value="For Sale">For Sale (Tampil di Web)</option>
+                            <option value="Draft">Draft (Disimpan dulu)</option>
+                            <option value="Sold">Sold (Terjual / Sembunyikan)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-deskripsi">Deskripsi / Kondisi *</label>
+                    <textarea id="edit-deskripsi" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-foto-file">Ganti Foto (Opsional, maks. 5 foto)</label>
+                    <input type="file" id="edit-foto-file" accept="image/*" multiple onchange="validatePhotoCount(this, 'edit-foto-hint')">
+                    <small id="edit-foto-hint" style="display:block; margin-top:6px; color:#5E514B; font-size:0.78rem;">
+                        Biarkan kosong jika tetap memakai foto yang sudah ada.
+                    </small>
+                </div>
+
+                <button type="submit" id="update-catalog-btn" class="btn-primary">Simpan Perubahan</button>
+                <p id="edit-msg" class="status-msg"></p>
+            </form>
+
+            <div class="admin-card" style="margin-top:28px;">
+                <h3>Daftar Semua Data di Database</h3>
+                <p class="admin-sub">Klik <strong>Edit</strong> untuk mengubah detail/harga/promo, ubah status menjadi <strong>Sold</strong> untuk menyembunyikan, atau klik <strong>Hapus</strong> untuk menghapus permanen.</p>
+
+                <div class="admin-list" id="admin-catalog-list">
+                    <p style="color:#5E514B;">Memuat data...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const SUPABASE_URL = "https://vhxldsewilsvhxwvdkxc.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_fDfz9XYMfKofQxhc33qCSQ_Hp45tmFI";
+        const MAX_PHOTOS = 5;
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let adminItemsCache = [];
+
+        function formatRupiah(angka) {
+            return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+        }
+
+        function validatePhotoCount(input, hintId) {
+            const hint = document.getElementById(hintId);
+            const count = input.files.length;
+            if (count > MAX_PHOTOS) {
+                hint.textContent = `Maksimal ${MAX_PHOTOS} foto! Kamu memilih ${count} foto. Pilih ulang maksimal ${MAX_PHOTOS} foto.`;
+                hint.style.color = "#A64522";
+                input.value = "";
+            } else if (count > 0) {
+                hint.textContent = `${count} dari maksimal ${MAX_PHOTOS} foto dipilih.`;
+                hint.style.color = "#5E514B";
+            }
+        }
+
+        async function uploadPhotos(files) {
+            const urls = [];
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const fileExt = file.name.split(".").pop();
+                const fileName = `${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
+                const filePath = `catalog/${fileName}`;
+
+                const { error: uploadError } = await db.storage
+                    .from("gecko-photos")
+                    .upload(filePath, file);
+
+                if (uploadError) throw uploadError;
+
+                const { data: publicUrlData } = db.storage
+                    .from("gecko-photos")
+                    .getPublicUrl(filePath);
+
+                urls.push(publicUrlData.publicUrl);
+            }
+            return urls;
+        }
+
+        async function checkSession() {
+            const { data: { session } } = await db.auth.getSession();
+            if (!session) {
+                window.location.replace("login.html");
+                return;
+            }
+
+            document.getElementById("dashboard-section").style.display = "block";
+            document.getElementById("admin-user-label").textContent = session.user.email;
+            loadAdminCatalog();
+        }
+
+        async function logoutAdmin() {
+            await db.auth.signOut();
+            window.location.replace("login.html");
+        }
+
+        async function handleAddCatalog(e) {
+            e.preventDefault();
+            const btn = document.getElementById("submit-catalog-btn");
+            const msg = document.getElementById("form-msg");
+            const files = Array.from(document.getElementById("foto-file").files || []);
+
+            if (files.length === 0) {
+                msg.textContent = "Pilih minimal 1 foto gecko terlebih dahulu.";
+                return;
+            }
+            if (files.length > MAX_PHOTOS) {
+                msg.textContent = `Maksimal ${MAX_PHOTOS} foto per catalog.`;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = `Mengupload ${files.length} foto & menyimpan...`;
+            msg.textContent = "";
+
+            try {
+                const uploadedUrls = await uploadPhotos(files);
+
+                const payload = {
+                    kode_id: document.getElementById("kode-id").value.trim() || null,
+                    morph: document.getElementById("morph").value.trim(),
+                    kategori: document.getElementById("kategori").value,
+                    dob: document.getElementById("dob").value.trim() || "-",
+                    berat_gram: document.getElementById("berat").value ? parseInt(document.getElementById("berat").value, 10) : null,
+                    deskripsi: document.getElementById("deskripsi").value.trim(),
+                    status: document.getElementById("status").value,
+                    harga: parseInt(document.getElementById("harga").value, 10),
+                    promo: document.getElementById("promo").value.trim() || null,
+                    foto_url: uploadedUrls[0],
+                    foto_urls: uploadedUrls
+                };
+
+                const { error: insertError } = await db
+                    .from("gecko_catalog")
+                    .insert([payload]);
+
+                if (insertError) throw insertError;
+
+                document.getElementById("add-catalog-form").reset();
+                document.getElementById("foto-count-hint").textContent = `Bisa pilih 1 sampai ${MAX_PHOTOS} foto sekaligus. Foto pertama akan jadi foto utama di kartu katalog.`;
+                msg.textContent = `Berhasil ditambahkan ke katalog (${uploadedUrls.length} foto)!`;
+                loadAdminCatalog();
+            } catch (err) {
+                msg.textContent = "Terjadi kesalahan: " + err.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Simpan ke Katalog";
+            }
+        }
+
+        function openEditForm(id) {
+            const item = adminItemsCache.find(d => String(d.id) === String(id));
+            if (!item) return;
+
+            const editForm = document.getElementById("edit-catalog-form");
+            document.getElementById("edit-id").value = item.id;
+            document.getElementById("edit-kode-id").value = item.kode_id || "";
+            document.getElementById("edit-morph").value = item.morph || "";
+            document.getElementById("edit-kategori").value = item.kategori || "Jantan";
+            document.getElementById("edit-dob").value = item.dob && item.dob !== "-" ? item.dob : "";
+            document.getElementById("edit-berat").value = item.berat_gram || "";
+            document.getElementById("edit-harga").value = item.harga || "";
+            document.getElementById("edit-promo").value = item.promo || "";
+            document.getElementById("edit-status").value = item.status || "For Sale";
+            document.getElementById("edit-deskripsi").value = item.deskripsi || "";
+            document.getElementById("edit-foto-file").value = "";
+            document.getElementById("edit-foto-hint").textContent = "Biarkan kosong jika tetap memakai foto yang sudah ada.";
+            document.getElementById("edit-msg").textContent = "";
+
+            editForm.style.display = "block";
+            editForm.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function closeEditForm() {
+            document.getElementById("edit-catalog-form").style.display = "none";
+            document.getElementById("edit-msg").textContent = "";
+        }
+
+        async function handleUpdateCatalog(e) {
+            e.preventDefault();
+            const id = document.getElementById("edit-id").value;
+            const currentItem = adminItemsCache.find(d => String(d.id) === String(id));
+            const btn = document.getElementById("update-catalog-btn");
+            const msg = document.getElementById("edit-msg");
+            const files = Array.from(document.getElementById("edit-foto-file").files || []);
+
+            if (files.length > MAX_PHOTOS) {
+                msg.textContent = `Maksimal ${MAX_PHOTOS} foto.`;
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Menyimpan perubahan...";
+            msg.textContent = "";
+
+            try {
+                let photoUrls = Array.isArray(currentItem?.foto_urls) && currentItem.foto_urls.length > 0
+                    ? currentItem.foto_urls
+                    : (currentItem?.foto_url ? [currentItem.foto_url] : []);
+
+                if (files.length > 0) {
+                    photoUrls = await uploadPhotos(files);
+                }
+
+                const payload = {
+                    kode_id: document.getElementById("edit-kode-id").value.trim() || null,
+                    morph: document.getElementById("edit-morph").value.trim(),
+                    kategori: document.getElementById("edit-kategori").value,
+                    dob: document.getElementById("edit-dob").value.trim() || "-",
+                    berat_gram: document.getElementById("edit-berat").value ? parseInt(document.getElementById("edit-berat").value, 10) : null,
+                    harga: parseInt(document.getElementById("edit-harga").value, 10),
+                    promo: document.getElementById("edit-promo").value.trim() || null,
+                    status: document.getElementById("edit-status").value,
+                    deskripsi: document.getElementById("edit-deskripsi").value.trim(),
+                    foto_url: photoUrls[0] || currentItem?.foto_url || "",
+                    foto_urls: photoUrls
+                };
+
+                const { error: updateError } = await db
+                    .from("gecko_catalog")
+                    .update(payload)
+                    .eq("id", id);
+
+                if (updateError) throw updateError;
+
+                msg.textContent = "Perubahan berhasil disimpan!";
+                await loadAdminCatalog();
+                setTimeout(() => closeEditForm(), 600);
+            } catch (err) {
+                msg.textContent = "Gagal update: " + err.message;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Simpan Perubahan";
+            }
+        }
+
+        async function loadAdminCatalog() {
+            const listEl = document.getElementById("admin-catalog-list");
+            const { data, error } = await db
+                .from("gecko_catalog")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                listEl.innerHTML = `<p style="color:#A64522;">Gagal memuat data: ${error.message}</p>`;
+                return;
+            }
+
+            adminItemsCache = data || [];
+
+            if (adminItemsCache.length === 0) {
+                listEl.innerHTML = `<p style="color:#5E514B;">Belum ada data katalog di database.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = adminItemsCache.map(item => {
+                const photos = Array.isArray(item.foto_urls) && item.foto_urls.length > 0
+                    ? item.foto_urls
+                    : [item.foto_url];
+                const thumb = photos[0] || "";
+
+                return `
+                    <div class="admin-item">
+                        <img src="${thumb}" alt="${item.morph}" class="admin-thumb">
+                        <div class="admin-item-info">
+                            <span class="badge-sex">${item.status} • ${item.kategori}${item.kode_id ? ` • ${item.kode_id}` : ""} • ${photos.length} Foto</span>
+                            <h4>${item.morph}</h4>
+                            <p class="gecko-price" style="margin-top:4px;">${formatRupiah(item.harga)}${item.promo ? ` • <small>${item.promo}</small>` : ""}</p>
+                        </div>
+                        <div class="admin-item-actions">
+                            <button type="button" onclick="openEditForm('${item.id}')" class="btn-edit-sm">Edit</button>
+                            <select onchange="updateStatus('${item.id}', this.value)" class="status-select">
+                                <option value="For Sale" ${item.status === "For Sale" ? "selected" : ""}>For Sale</option>
+                                <option value="Draft" ${item.status === "Draft" ? "selected" : ""}>Draft</option>
+                                <option value="Sold" ${item.status === "Sold" ? "selected" : ""}>Sold</option>
+                            </select>
+                            <button type="button" onclick="deleteCatalog('${item.id}')" class="btn-danger-sm">Hapus</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        async function updateStatus(id, newStatus) {
+            const { error } = await db
+                .from("gecko_catalog")
+                .update({ status: newStatus })
+                .eq("id", id);
+
+            if (error) {
+                alert("Gagal mengubah status: " + error.message);
+                return;
+            }
+            loadAdminCatalog();
+        }
+
+        async function deleteCatalog(id) {
+            if (!confirm("Yakin ingin menghapus data gecko ini secara permanen?")) return;
+            const { error } = await db
+                .from("gecko_catalog")
+                .delete()
+                .eq("id", id);
+
+            if (error) {
+                alert("Gagal menghapus data: " + error.message);
+                return;
+            }
+            if (document.getElementById("edit-id").value === String(id)) {
+                closeEditForm();
+            }
+            loadAdminCatalog();
+        }
+
+        checkSession();
+    </script>
+</body>
+</html>

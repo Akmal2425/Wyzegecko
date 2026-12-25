@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Pengelola | wyzégecko</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="index.html" class="brand-container">
+                <img class="logo-img" src="asset/logo-wyzegecko.jpeg" alt="logo-wyzegecko">
+                <div class="brand-text">
+                    <h1 class="nama-usaha">wyzégecko</h1>
+                    <p class="slogan-usaha">Gecko Sehat Harga Bersahabat</p>
+                </div>
+            </a>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li><a href="index.html">← Kembali ke Beranda</a></li>
+                    <li><a href="panduan.html">Panduan</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-page">
+        <section class="admin-card login-box">
+            <span class="section-label">AKSES PENGELOLA</span>
+            <h2>Masuk ke Halaman Kelola</h2>
+            <p class="admin-sub">Silakan masuk menggunakan akun email & password pengelola wyzégecko.</p>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required autocomplete="email" placeholder="admin@wyzegecko.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password">
+                </div>
+                <button type="submit" id="login-btn" class="btn-primary" style="width:100%;">Masuk</button>
+                <p id="login-msg" class="status-msg"></p>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const SUPABASE_URL = "https://vhxldsewilsvhxwvdkxc.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_fDfz9XYMfKofQxhc33qCSQ_Hp45tmFI";
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function redirectIfLoggedIn() {
+            const { data: { session } } = await db.auth.getSession();
+            if (session) {
+                window.location.replace("kelola.html");
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById("login-btn");
+            const msg = document.getElementById("login-msg");
+            const email = document.getElementById("login-email").value.trim();
+            const password = document.getElementById("login-password").value;
+
+            btn.disabled = true;
+            btn.textContent = "Memproses...";
+            msg.textContent = "";
+
+            const { error } = await db.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                msg.textContent = "Gagal masuk: " + error.message;
+                btn.disabled = false;
+                btn.textContent = "Masuk";
+                return;
+            }
+
+            window.location.replace("kelola.html");
+        }
+
+        redirectIfLoggedIn();
+    </script>
+</body>
+</html>
